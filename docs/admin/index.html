@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -6,34 +6,77 @@
 <meta name="theme-color" content="#0f172a">
 <title>Curiosity Academy - Admin</title>
 <style>
-  body { font-family: system-ui, sans-serif; background: #0f172a; color: #fff; margin: 0; padding: 24px; }
-  .card { max-width: 420px; margin: auto; display: grid; gap: 12px; }
-  h2 { margin: 0 0 4px; }
-  input { padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px; background: #fff; color: #0f172a; }
-  button { padding: 12px; border: 0; border-radius: 10px; background: #10b981; color: #0f172a; font-weight: 800; font-size: 16px; cursor: pointer; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #fff; margin: 0; padding: 20px; }
+  .wrap { max-width: 640px; margin: auto; display: grid; gap: 12px; }
+  h2 { margin: 0; }
+  h3 { margin: 16px 0 4px; font-size: 17px; }
+  input, select { padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px; background: #fff; color: #0f172a; width: 100%; }
+  button { padding: 12px; border: 0; border-radius: 10px; background: #10b981; color: #0f172a; font-weight: 800; font-size: 15px; cursor: pointer; }
   button.alt { background: #334155; color: #fff; }
-  #out { word-break: break-all; background: #1e293b; padding: 12px; border-radius: 10px; display: none; font-size: 14px; }
+  button.small { padding: 8px 10px; font-size: 13px; width: auto; }
+  button.danger { background: #b91c1c; color: #fff; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { flex: 1; background: #334155; color: #fff; }
+  .tabs button.on { background: #10b981; color: #0f172a; }
+  .box { background: #1e293b; padding: 12px; border-radius: 10px; word-break: break-all; font-size: 14px; }
+  .card { background: #1e293b; padding: 12px; border-radius: 10px; display: grid; gap: 8px; }
+  .muted { color: #94a3b8; font-size: 13px; }
   .msg { color: #fca5a5; min-height: 1em; }
   .ok { color: #6ee7b7; }
-  .muted { color: #94a3b8; font-size: 14px; }
+  .pro { color: #6ee7b7; font-weight: 700; }
+  .free { color: #cbd5e1; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid #334155; }
+  .hide { display: none !important; }
 </style>
 </head>
 <body>
-<div class="card">
-  <h2>Password reset links</h2>
-  <p class="muted">Admin only. Sign in, enter a customer's email, and copy the link to send them.</p>
+<div class="wrap">
+  <h2>Admin</h2>
 
-  <div id="login" style="display:none; gap:12px">
+  <!-- Sign in -->
+  <div id="login" class="card hide">
+    <p class="muted" style="margin:0">Admin only. Sign in with the admin account.</p>
     <input id="aemail" type="email" placeholder="Admin email" autocomplete="username">
     <input id="apass" type="password" placeholder="Admin password" autocomplete="current-password">
     <button id="signin">Sign in</button>
   </div>
 
-  <div id="tool" style="display:none; gap:12px">
-    <input id="cemail" type="email" placeholder="Customer email">
-    <button id="make">Get reset link</button>
-    <div id="out"></div>
-    <button id="copy" class="alt" style="display:none">Copy link</button>
+  <!-- Main area -->
+  <div id="tool" class="hide" style="display:grid; gap:12px">
+    <div class="tabs">
+      <button id="t-reset" class="on">Reset link</button>
+      <button id="t-cust">Customers</button>
+      <button id="t-prog">Progress</button>
+    </div>
+
+    <!-- Reset link -->
+    <div id="p-reset" class="card">
+      <input id="cemail" type="email" placeholder="Customer email">
+      <button id="make">Get reset link</button>
+      <div id="out" class="box hide"></div>
+      <button id="copy" class="alt hide">Copy link</button>
+    </div>
+
+    <!-- Customers -->
+    <div id="p-cust" class="card hide">
+      <div class="row">
+        <input id="q" type="search" placeholder="Search by email (blank = latest)">
+        <button id="search" class="small" style="flex:0 0 auto">Search</button>
+      </div>
+      <div id="custlist" style="display:grid; gap:8px"></div>
+    </div>
+
+    <!-- Progress -->
+    <div id="p-prog" class="card hide">
+      <p class="muted" style="margin:0">Pick a customer in the Customers tab, then tap Progress.</p>
+      <div id="proghead" class="muted"></div>
+      <div id="proglist"></div>
+    </div>
+
     <button id="logout" class="alt">Sign out</button>
   </div>
 
@@ -48,17 +91,17 @@
 
   function $(id) { return document.getElementById(id); }
   function msg(t, good) { $('msg').textContent = t || ''; $('msg').className = good ? 'msg ok' : 'msg'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function day(s) { return s ? new Date(s).toLocaleDateString() : '-'; }
 
   function show() {
-    $('login').style.display = token ? 'none' : 'grid';
-    $('tool').style.display = token ? 'grid' : 'none';
+    $('login').classList.toggle('hide', !!token);
+    $('tool').classList.toggle('hide', !token);
   }
 
   function logout() {
     token = null;
     sessionStorage.removeItem('adm_token');
-    $('out').style.display = 'none';
-    $('copy').style.display = 'none';
     show();
   }
 
@@ -69,6 +112,31 @@
     );
   }
 
+  // Calls the admin API. Returns { ok, status, d }.
+  function api(body) {
+    return fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(parse).then(function (x) {
+      if (x.status === 401) { msg(x.d.error || 'Please sign in again.'); logout(); }
+      return x;
+    });
+  }
+
+  // Tabs
+  function tab(name) {
+    ['reset', 'cust', 'prog'].forEach(function (n) {
+      $('p-' + n).classList.toggle('hide', n !== name);
+      $('t-' + n).classList.toggle('on', n === name);
+    });
+    msg('');
+  }
+  $('t-reset').onclick = function () { tab('reset'); };
+  $('t-cust').onclick = function () { tab('cust'); };
+  $('t-prog').onclick = function () { tab('prog'); };
+
+  // Sign in
   $('signin').onclick = function () {
     msg('');
     fetch(SUPA + '/auth/v1/token?grant_type=password', {
@@ -87,22 +155,17 @@
       .catch(function () { msg('Network error. Try again.'); });
   };
 
+  // 1. Reset link
   $('make').onclick = function () {
     msg('');
-    $('out').style.display = 'none';
-    $('copy').style.display = 'none';
-    fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: $('cemail').value.trim() })
-    })
-      .then(parse)
+    $('out').classList.add('hide');
+    $('copy').classList.add('hide');
+    api({ action: 'reset', email: $('cemail').value.trim() })
       .then(function (x) {
-        if (x.status === 401) { msg(x.d.error || 'Please sign in again.'); logout(); return; }
-        if (!x.ok) { msg(x.d.error || 'Could not create the link.'); return; }
+        if (!x.ok) { if (x.status !== 401) msg(x.d.error || 'Could not create the link.'); return; }
         $('out').textContent = x.d.link;
-        $('out').style.display = 'block';
-        $('copy').style.display = 'block';
+        $('out').classList.remove('hide');
+        $('copy').classList.remove('hide');
       })
       .catch(function () { msg('Network error. Try again.'); });
   };
@@ -116,8 +179,79 @@
     }
   };
 
+  // 2. Customers
+  function loadCustomers() {
+    msg('');
+    $('custlist').innerHTML = '<p class="muted">Loading...</p>';
+    api({ action: 'search', q: $('q').value.trim() })
+      .then(function (x) {
+        if (!x.ok) { if (x.status !== 401) { msg(x.d.error || 'Could not load customers.'); $('custlist').innerHTML = ''; } return; }
+        var list = x.d.customers || [];
+        if (!list.length) { $('custlist').innerHTML = '<p class="muted">No customers found.</p>'; return; }
+        $('custlist').innerHTML = list.map(function (c) {
+          return '<div class="card">' +
+            '<div><b>' + esc(c.email) + '</b></div>' +
+            '<div class="muted">Joined ' + day(c.created_at) + ' · Last sign-in ' + day(c.last_sign_in_at) + '</div>' +
+            '<div class="' + (c.is_pro ? 'pro' : 'free') + '">' + (c.is_pro ? 'Pro' : 'Free') + '</div>' +
+            '<div class="row">' +
+              '<button class="small ' + (c.is_pro ? 'danger' : '') + '" data-pro="' + c.id + '" data-on="' + (c.is_pro ? '0' : '1') + '">' + (c.is_pro ? 'Revoke Pro' : 'Grant Pro') + '</button>' +
+              '<button class="small alt" data-prog="' + c.id + '" data-email="' + esc(c.email) + '">Progress</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      })
+      .catch(function () { msg('Network error. Try again.'); });
+  }
+  $('search').onclick = loadCustomers;
+  $('q').onkeydown = function (e) { if (e.key === 'Enter') loadCustomers(); };
+
+  $('custlist').onclick = function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.pro) {
+      var on = b.dataset.on === '1';
+      var note = '';
+      if (on) {
+        note = prompt('Note for this Pro grant (e.g. payment reference). Optional:') || '';
+      } else if (!confirm('Revoke Pro for this customer?')) {
+        return;
+      }
+      api({ action: 'set_pro', user_id: b.dataset.pro, is_pro: on, note: note })
+        .then(function (x) {
+          if (!x.ok) { if (x.status !== 401) msg(x.d.error || 'Could not update.'); return; }
+          msg(on ? 'Pro granted.' : 'Pro revoked.', true);
+          loadCustomers();
+        })
+        .catch(function () { msg('Network error. Try again.'); });
+    } else if (b.dataset.prog) {
+      showProgress(b.dataset.prog, b.dataset.email);
+    }
+  };
+
+  // 3. Progress
+  function showProgress(uid, email) {
+    tab('prog');
+    $('proghead').textContent = 'Customer: ' + email;
+    $('proglist').innerHTML = '<p class="muted">Loading...</p>';
+    api({ action: 'progress', user_id: uid })
+      .then(function (x) {
+        if (!x.ok) { if (x.status !== 401) { msg(x.d.error || 'Could not load progress.'); $('proglist').innerHTML = ''; } return; }
+        var rows = x.d.progress || [];
+        if (!rows.length) { $('proglist').innerHTML = '<p class="muted">No lessons started yet.</p>'; return; }
+        var done = rows.filter(function (r) { return r.completed; }).length;
+        $('proglist').innerHTML =
+          '<p class="muted">' + done + ' of ' + rows.length + ' days completed</p>' +
+          '<table><tr><th>Day</th><th>Done</th><th>Score</th><th>Language</th><th>Accent</th><th>Updated</th></tr>' +
+          rows.map(function (r) {
+            return '<tr><td>' + esc(r.day_number) + '</td><td>' + (r.completed ? 'Yes' : 'No') + '</td><td>' + esc(r.score) +
+              '</td><td>' + esc(r.instruction_language) + '</td><td>' + esc(r.accent) + '</td><td>' + day(r.updated_at) + '</td></tr>';
+          }).join('') + '</table>';
+      })
+      .catch(function () { msg('Network error. Try again.'); });
+  }
+
   $('logout').onclick = logout;
   show();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60abf6d08180868',t:'MTc5NTcxNTU1NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60abf6d08180868',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
