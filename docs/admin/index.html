@@ -1,0 +1,123 @@
+﻿<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Curiosity Academy - Admin</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #fff; margin: 0; padding: 24px; }
+  .card { max-width: 420px; margin: auto; display: grid; gap: 12px; }
+  h2 { margin: 0 0 4px; }
+  input { padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px; background: #fff; color: #0f172a; }
+  button { padding: 12px; border: 0; border-radius: 10px; background: #10b981; color: #0f172a; font-weight: 800; font-size: 16px; cursor: pointer; }
+  button.alt { background: #334155; color: #fff; }
+  #out { word-break: break-all; background: #1e293b; padding: 12px; border-radius: 10px; display: none; font-size: 14px; }
+  .msg { color: #fca5a5; min-height: 1em; }
+  .ok { color: #6ee7b7; }
+  .muted { color: #94a3b8; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Password reset links</h2>
+  <p class="muted">Admin only. Sign in, enter a customer's email, and copy the link to send them.</p>
+
+  <div id="login" style="display:none; gap:12px">
+    <input id="aemail" type="email" placeholder="Admin email" autocomplete="username">
+    <input id="apass" type="password" placeholder="Admin password" autocomplete="current-password">
+    <button id="signin">Sign in</button>
+  </div>
+
+  <div id="tool" style="display:none; gap:12px">
+    <input id="cemail" type="email" placeholder="Customer email">
+    <button id="make">Get reset link</button>
+    <div id="out"></div>
+    <button id="copy" class="alt" style="display:none">Copy link</button>
+    <button id="logout" class="alt">Sign out</button>
+  </div>
+
+  <p id="msg" class="msg"></p>
+</div>
+
+<script>
+  var KEY = 'sb_publishable_PPBZ_Zh_1E0iau1LvtxMjg_MfsRSnIe';
+  var SUPA = 'https://vdnhfldwdhhvqbfwkjzq.supabase.co';
+  var ENDPOINT = SUPA + '/functions/v1/admin-reset';
+  var token = sessionStorage.getItem('adm_token');
+
+  function $(id) { return document.getElementById(id); }
+  function msg(t, good) { $('msg').textContent = t || ''; $('msg').className = good ? 'msg ok' : 'msg'; }
+
+  function show() {
+    $('login').style.display = token ? 'none' : 'grid';
+    $('tool').style.display = token ? 'grid' : 'none';
+  }
+
+  function logout() {
+    token = null;
+    sessionStorage.removeItem('adm_token');
+    $('out').style.display = 'none';
+    $('copy').style.display = 'none';
+    show();
+  }
+
+  function parse(r) {
+    return r.json().then(
+      function (d) { return { ok: r.ok, status: r.status, d: d }; },
+      function () { return { ok: r.ok, status: r.status, d: {} }; }
+    );
+  }
+
+  $('signin').onclick = function () {
+    msg('');
+    fetch(SUPA + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('aemail').value.trim(), password: $('apass').value })
+    })
+      .then(parse)
+      .then(function (x) {
+        if (!x.ok || !x.d.access_token) { msg('Sign-in failed. Check your email and password.'); return; }
+        token = x.d.access_token;
+        sessionStorage.setItem('adm_token', token);
+        $('apass').value = '';
+        show();
+      })
+      .catch(function () { msg('Network error. Try again.'); });
+  };
+
+  $('make').onclick = function () {
+    msg('');
+    $('out').style.display = 'none';
+    $('copy').style.display = 'none';
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('cemail').value.trim() })
+    })
+      .then(parse)
+      .then(function (x) {
+        if (x.status === 401) { msg(x.d.error || 'Please sign in again.'); logout(); return; }
+        if (!x.ok) { msg(x.d.error || 'Could not create the link.'); return; }
+        $('out').textContent = x.d.link;
+        $('out').style.display = 'block';
+        $('copy').style.display = 'block';
+      })
+      .catch(function () { msg('Network error. Try again.'); });
+  };
+
+  $('copy').onclick = function () {
+    var text = $('out').textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(function () { msg('Link copied.', true); });
+    } else {
+      msg('Long-press the link to copy it.');
+    }
+  };
+
+  $('logout').onclick = logout;
+  show();
+</script>
+</body>
+</html>
