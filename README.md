@@ -94,3 +94,8 @@ Gradle sync, and press **Run ▶** on a device or emulator.
 ## License
 
 All rights reserved — no open-source license is granted at this time.
+
+## Admin page
+
+Owner only: https://technoop-lab.github.io/LexiTalk/admin/
+
