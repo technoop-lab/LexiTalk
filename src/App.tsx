@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useEffect } from 'react';
+﻿import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { UserAcademyProfile, LessonNode, CourseUnit, CEFRLevel, NativeLanguageCode } from './types';
 import { AuthService } from './services/AuthService';
 
@@ -9,7 +9,7 @@ function lazyNamed<P extends object>(
 ): React.FC<P> {
   const Component = lazy(importer);
   const LazyFeature: React.FC<P> = (props) => (
-    <Suspense fallback={<div className="p-6 text-center text-sm text-slate-500">Loading…</div>}>
+    <Suspense fallback={<div className="p-6 text-center text-sm text-slate-500">Loadingâ€¦</div>}>
       <Component {...props} />
     </Suspense>
   );
@@ -34,6 +34,7 @@ const DeveloperCurriculumExplorer = lazyNamed(() => import('./components/develop
 const DeveloperExerciseDebugger = lazyNamed(() => import('./components/developer/DeveloperExerciseDebugger').then(m => ({ default: m.DeveloperExerciseDebugger })));
 import { setActiveEnglishAccent } from './utils/audioUtils';
 import { EntitlementService } from './services/EntitlementService';
+import { GuestSignInBar } from './components/GuestSignInBar';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<UserAcademyProfile>(() => AuthService.getCurrentUser());
@@ -164,7 +165,7 @@ export default function App() {
       unitId: 'a1_u01',
       title: 'Greetings & Introductions',
       description: 'Learn to say Hello, Hi, and introduce yourself',
-      icon: '👋',
+      icon: 'ðŸ‘‹',
       cefr: 'A1',
       totalSteps: 11,
       xpReward: 50,
@@ -234,7 +235,7 @@ export default function App() {
               unitId: detailedData?.unitId || 'unit_a1_1',
               title: detailedData?.title || 'Lesson',
               description: detailedData?.learningObjective?.description || 'CEFR A1 Interactive Lesson',
-              icon: detailedData?.icon || '📚',
+              icon: detailedData?.icon || 'ðŸ“š',
               cefr: (detailedData?.cefr as CEFRLevel) || 'A1',
               totalSteps: 18,
               xpReward: 50,
@@ -261,7 +262,7 @@ export default function App() {
                 unitId: detailedData?.unitId || 'unit_a1_1',
                 title: detailedData?.title || 'Lesson',
                 description: detailedData?.learningObjective?.description || 'CEFR A1 Interactive Lesson',
-                icon: detailedData?.icon || '📚',
+                icon: detailedData?.icon || 'ðŸ“š',
                 cefr: (detailedData?.cefr as CEFRLevel) || 'A1',
                 totalSteps: 18,
                 xpReward: 50,
@@ -336,7 +337,7 @@ export default function App() {
                   unitId: detailedData?.unitId || 'unit_a1_1',
                   title: detailedData?.title || 'Lesson',
                   description: detailedData?.learningObjective?.description || 'CEFR A1 Interactive Lesson',
-                  icon: detailedData?.icon || '📚',
+                  icon: detailedData?.icon || 'ðŸ“š',
                   cefr: (detailedData?.cefr as CEFRLevel) || 'A1',
                   totalSteps: 18,
                   xpReward: 50,
@@ -445,7 +446,7 @@ export default function App() {
                 unitId: detailedData?.unitId || 'unit_a1_1',
                 title: detailedData?.title || 'Lesson',
                 description: detailedData?.learningObjective?.description || 'CEFR A1 Interactive Lesson',
-                icon: detailedData?.icon || '📚',
+                icon: detailedData?.icon || 'ðŸ“š',
                 cefr: (detailedData?.cefr as CEFRLevel) || 'A1',
                 totalSteps: 18,
                 xpReward: 50,
@@ -456,6 +457,7 @@ export default function App() {
           />
         )}
 
+        <GuestSignInBar />
         {/* Floating Learner Preview Active Bar */}
         {isPreview && currentScreen === 'path' && (
           <LearnerPreviewBar
@@ -471,3 +473,4 @@ export default function App() {
     </div>
   );
 }
+
