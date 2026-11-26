@@ -18152,7 +18152,8 @@
           "id": "d24_bm_003",
           "task": "Audit and correct 5 double-past inversion sentences (e.g., 'Did he approved?' → 'Did he approve?')."
         }
-      ]
+      ],
+      "cefr": "A2.1"
     },
     {
       "id": "day25",
@@ -22242,7 +22243,8 @@
           "id": "d25_bm_003",
           "task": "Deliver a 2-minute oral investigative interview roleplay employing natural falling intonation on Wh- queries."
         }
-      ]
+      ],
+      "cefr": "A2.1"
     },
     {
       "id": "day26",
@@ -26339,7 +26341,8 @@
           "id": "d26_bm_003",
           "task": "Synthesize a multi-paragraph past narrative maintaining coherent chronological progression and appropriate discourse markers."
         }
-      ]
+      ],
+      "cefr": "A2.1"
     },
     {
       "id": "day27",
@@ -30429,7 +30432,8 @@
           "id": "d27_bm_003",
           "task": "Deliver a 2-minute root-cause incident briefing maintaining precise logical transitions."
         }
-      ]
+      ],
+      "cefr": "A2.1"
     },
     {
       "id": "day28",
@@ -34519,7 +34523,8 @@
           "id": "d28_bm_003",
           "task": "Construct 4 parallel ongoing past sentences using 'while' (e.g. 'While I was studying, my brother was cooking')."
         }
-      ]
+      ],
+      "cefr": "A2.1"
     },
     {
       "id": "day29",
@@ -38609,14 +38614,15 @@
           "id": "d29_bm_003",
           "task": "Deliver a 2-minute oral story recounting an unexpected interruption during a journey or workday."
         }
-      ]
+      ],
+      "cefr": "A2.1"
     },
     {
       "dayNumber": 30,
       "id": "day_30",
       "titleEn": "Stage 3 Cumulative Mastery Review: Complete Past Tense Suite, Narrative Synthesis & Error Audit",
       "titleHi": "तृतीय चरण संचयी महारत समीक्षा: संपूर्ण भूतकाल संरचना, कथा संश्लेषण एवं त्रुटि निवारण",
-      "cefr": "A2.2 (Bridge to B1)",
+      "cefr": "A2.2",
       "estMinutes": 50,
       "prerequisites": "Days 21–29 (Complete Stage 3 Mastery)",
       "objectivesEn": [
